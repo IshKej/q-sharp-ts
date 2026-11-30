@@ -1,4 +1,5 @@
 import "jasmine";
+import { BadApplicationError } from "../src/errors";
 import Lexer from "../src/lexer";
 import Parser from "../src/parser";
 import {
@@ -48,10 +49,15 @@ describe("two-qubit gates", () => {
         ]);
     });
 
-    it("applies CCNOT to its first two arguments", () => {
-        expect(parse("use q = Qubit();\nuse q2 = Qubit();\nCCNOT(q, q2);\n")).toEqual([
-            alloc, alloc2, new CCNOT(new Qubit("q"), new Qubit("q2"), undefined)
+    it("applies CCNOT to three qubits", () => {
+        const alloc3 = new Use(new Str("q3"), new Qubit("q3"));
+        expect(parse("use q = Qubit();\nuse q2 = Qubit();\nuse q3 = Qubit();\nCCNOT(q, q2, q3);\n")).toEqual([
+            alloc, alloc2, alloc3, new CCNOT(new Qubit("q"), new Qubit("q2"), new Qubit("q3"))
         ]);
+    });
+
+    it("rejects CCNOT with only two qubits", () => {
+        expect(() => parse("use q = Qubit();\nuse q2 = Qubit();\nCCNOT(q, q2);\n")).toThrow(BadApplicationError);
     });
 
     it("reads Controlled X as CNOT", () => {
