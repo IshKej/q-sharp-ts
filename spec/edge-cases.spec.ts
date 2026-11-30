@@ -62,8 +62,8 @@ describe("library applications", () => {
 });
 
 describe("rotation gates", () => {
-    it("leaves the angle and target unset without a parenthesized argument", () => {
-        expect(parse("Rx(q);\n")).toEqual([new Rx(undefined, undefined)]);
+    it("rejects a rotation that is missing its angle", () => {
+        expect(() => parse("Rx(q);\n")).toThrow(BadApplicationError);
     });
 
     it("rejects an ising rotation missing its first target", () => {
