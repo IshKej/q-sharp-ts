@@ -66,8 +66,20 @@ describe("unitary matrix parsing", () => {
 
     it("parses a single-entry matrix", () => {
         expect(new Parser([]).unitary([[Token.Int, 5], [Token.Rsqbrac]] as any)).toEqual([
-            new ComplexMatrix([new Complex(70, undefined)])
+            new ComplexMatrix([new Complex(5, undefined)])
         ]);
+    });
+
+    it("parses a complex entry written as 1+2j", () => {
+        expect(new Parser([]).unitary([
+            [Token.Int, 1], [Token.Plus], [Token.Int, 2], [Token.Identifier, "j"], [Token.Rsqbrac]
+        ] as any)).toEqual([new ComplexMatrix([new Complex(1, 2)])]);
+    });
+
+    it("parses several comma-separated entries", () => {
+        expect(new Parser([]).unitary([
+            [Token.Int, 3], [Token.Comma], [Token.Int, 4], [Token.Rsqbrac]
+        ] as any)).toEqual([new ComplexMatrix([new Complex(3, undefined), new Complex(4, undefined)])]);
     });
 });
 
@@ -152,7 +164,7 @@ describe("application handler", () => {
 describe("file imports", () => {
     it("loads an imported file next to the importing file", () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "q-sharp-import-"));
-        fs.writeFileSync(path.join(dir, ".qs"), "function Bar() : Int {\nreturn 1;\n}\n");
+        fs.writeFileSync(path.join(dir, "Lib.qs"), "function Bar() : Int {\nreturn 1;\n}\n");
         const tokens = new Lexer("Lib;\n").lex();
         const parser = new Parser(tokens as any, false, dir + path.sep);
         expect(parser.import(tokens as any)).toEqual([new Import(new Id("Lib"))]);
