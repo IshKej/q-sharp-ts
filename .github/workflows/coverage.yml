@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
+      - run: npm ci
       - run: npx --yes c8 --all --exclude 'spec/**' --reporter=lcov --reporter=text npm test
       - uses: codecov/codecov-action@v5
         with:
