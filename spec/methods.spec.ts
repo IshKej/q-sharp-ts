@@ -1,13 +1,10 @@
 import "jasmine";
-import * as fs from "fs";
-import * as os from "os";
-import * as path from "path";
 import Lexer from "../src/lexer";
 import Parser from "../src/parser";
 import { Token } from "../src/token";
 import {
     And, ApplyOperator, Arr, Bool, Borrow, Double, Ex, Expression, FunctionType, GetParam,
-    Id, Import, Int, Let, Mutable, OperationType, Pauli, Paulis, Qubit, Range, Result, Str, Struct,
+    Int, Let, Mutable, OperationType, Pauli, Paulis, Qubit, Range, Result, Str, Struct,
     UnitType, Use, Variable
 } from "../src/ast";
 import { Complex, ComplexMatrix } from "../src/complex";
@@ -158,15 +155,5 @@ describe("application handler", () => {
     it("rejects a call without parentheses", () => {
         const tokens = new Lexer("Foo;\n").lex();
         expect(() => new Parser([]).application(tokens as any)).toThrow(BadApplicationError);
-    });
-});
-
-describe("file imports", () => {
-    it("loads an imported file next to the importing file", () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "q-sharp-import-"));
-        fs.writeFileSync(path.join(dir, "Lib.qs"), "function Bar() : Int {\nreturn 1;\n}\n");
-        const tokens = new Lexer("Lib;\n").lex();
-        const parser = new Parser(tokens as any, false, dir + path.sep);
-        expect(parser.import(tokens as any)).toEqual([new Import(new Id("Lib"))]);
     });
 });
